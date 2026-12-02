@@ -1,276 +1,345 @@
-import React from 'react';
-import { useState, useMemo } from 'react';
-import { Layout } from '../components/Layout';
-import { Header } from '../components/Header';
-import { NavBar } from '../components/NavBar';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Home, SlidersHorizontal, Check, WifiOff } from 'lucide-react';
+import { format, isToday } from 'date-fns';
+import { useAuth } from '../context/AuthContext';
+import { useExpenses } from '../hooks/useExpenses';
+import { usePWAInstall } from '../hooks/usePWAInstall';
+import { formatNumberINR, getTimeGreeting } from '../lib/formatters';
+import { TimeFilter } from '../components/TimeFilter';
 import { SummaryCard } from '../components/SummaryCard';
 import { TransactionList } from '../components/TransactionList';
 import { ExpenseForm } from '../components/ExpenseForm';
+import { AllExpenses } from '../components/AllExpenses';
 import { Stats } from '../components/Stats';
-import { TimeFilter } from '../components/TimeFilter';
-import { WelcomeSection } from '../components/WelcomeSection';
-import { useExpenses } from '../hooks/useExpenses';
-import { motion, AnimatePresence } from 'framer-motion';
-import { format } from 'date-fns';
-import { ArrowLeft } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { AskAI } from '../components/AskAI';
+import { InstallCard } from '../components/InstallCard';
+import { Profile } from './Profile';
+import { NavBar } from '../components/NavBar';
+
+const getInitialTab = () => {
+  if (typeof window === 'undefined') return 'home';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('action') === 'add') return 'add';
+  if (params.get('tab') === 'insights') return 'insights';
+  return 'home';
+};
 
 export const Dashboard = () => {
-    // Debug logging
-    console.log('Dashboard Component Rendering');
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState(getInitialTab);
+  const [homePeriod, setHomePeriod] = useState('This month');
+  const [allExpensesCategory, setAllExpensesCategory] = useState('all');
+  const [toast, setToast] = useState(null);
 
-    const [activeTab, setActiveTab] = useState('home');
-    const [timeFilter, setTimeFilter] = useState('This month');
-    const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
-    const [customDate, setCustomDate] = useState(format(new Date(), 'yyyy-MM-dd'));
-    const [dateRange, setDateRange] = useState({
-        start: format(new Date(), 'yyyy-MM-dd'),
-        end: format(new Date(), 'yyyy-MM-dd')
-    });
+  const {
+    isOnline,
+    isIOS,
+    canPromptNative,
+    showBanner,
+    promptInstall,
+    dismissInstall,
+  } = usePWAInstall();
 
-    const { user } = useAuth();
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
-    const filterConfig = useMemo(() => {
-        if (activeTab === 'stats') {
-            return { type: 'month', value: selectedMonth };
-        }
-        if (timeFilter === 'Specific Date') {
-            return { type: 'specific_date', value: customDate };
-        }
-        if (timeFilter === 'Date Range') {
-            return { type: 'date_range', value: dateRange };
-        }
-        return { type: 'preset', value: timeFilter };
-    }, [activeTab, timeFilter, selectedMonth, customDate, dateRange]);
+  const { expenses, loading, refetch, getTotal } = useExpenses({
+    type: 'preset',
+    value: homePeriod,
+  });
 
-    const { expenses, loading, addExpense, deleteExpense, getTotal } = useExpenses(filterConfig);
+  // Fetch current month for Today's list even if user switches Home pill
+  const {
+    expenses: monthExpenses,
+    refetch: refetchMonth,
+  } = useExpenses({
+    type: 'preset',
+    value: 'This month',
+  });
 
-    const handleAddComplete = (expense) => {
-        addExpense(expense);
-    };
+  const totalPeriodSpend = getTotal();
 
-    const renderDateInputs = () => {
-        if (timeFilter === 'Specific Date') {
-            return (
-                <div style={{ marginBottom: '1rem', padding: '1rem', background: '#fff', borderRadius: '12px' }}>
-                    <label className="text-sm font-medium" style={{ display: 'block', marginBottom: '0.5rem' }}>Select Date</label>
-                    <input
-                        type="date"
-                        value={customDate}
-                        onChange={(e) => setCustomDate(e.target.value)}
-                        className="input"
-                    />
+  const todayExpenses = useMemo(
+    () => monthExpenses.filter((tx) => isToday(new Date(tx.date))),
+    [monthExpenses]
+  );
+
+  const todayTotal = useMemo(
+    () =>
+      todayExpenses.reduce(
+        (sum, tx) => sum + (parseFloat(tx.amount) || 0),
+        0
+      ),
+    [todayExpenses]
+  );
+
+  const showToast = (message) => {
+    setToast({ message });
+    setTimeout(() => {
+      setToast((current) => (current?.message === message ? null : current));
+    }, 3200);
+  };
+
+  const now = new Date();
+  const greetingText = `${getTimeGreeting(now)} · ${format(now, 'EEE, d MMM')}`;
+  const householdName = user?.house_name || user?.name || 'My Household';
+
+  const showBottomNav = activeTab !== 'add' && activeTab !== 'profile';
+
+  return (
+    <div className="ef-shell-outer">
+      <div className="ef-shell">
+        <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          {!isOnline && (
+            <div
+              role="status"
+              style={{
+                backgroundColor: '#252943',
+                color: '#E3FF3B',
+                fontSize: '12px',
+                fontWeight: 600,
+                padding: '8px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
+            >
+              <WifiOff size={14} />
+              <span>Offline mode · showing cached expenses</span>
+            </div>
+          )}
+
+          {activeTab === 'home' && (
+            <div className="ef-screen ef-view-enter">
+              {/* Top Header */}
+              <header className="ef-topbar">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: 'var(--radius-icon-btn)',
+                      backgroundColor: 'var(--peacock-tint)',
+                      color: 'var(--peacock-blue)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Home size={20} strokeWidth={2.1} />
+                  </div>
+                  <div>
+                    <p
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        color: 'var(--ink-muted)',
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {greetingText}
+                    </p>
+                    <h1
+                      style={{
+                        fontSize: '17px',
+                        fontWeight: 700,
+                        color: 'var(--ink-primary)',
+                        marginTop: '2px',
+                      }}
+                    >
+                      {householdName}
+                    </h1>
+                  </div>
                 </div>
-            );
-        }
-        if (timeFilter === 'Date Range') {
-            return (
-                <div style={{ marginBottom: '1rem', padding: '1rem', background: '#fff', borderRadius: '12px' }}>
-                    <div className="flex-between" style={{ gap: '1rem' }}>
-                        <div style={{ flex: 1 }}>
-                            <label className="text-sm font-medium" style={{ display: 'block', marginBottom: '0.5rem' }}>From</label>
-                            <input
-                                type="date"
-                                value={dateRange.start}
-                                onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
-                                className="input"
-                            />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                            <label className="text-sm font-medium" style={{ display: 'block', marginBottom: '0.5rem' }}>To</label>
-                            <input
-                                type="date"
-                                value={dateRange.end}
-                                onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
-                                className="input"
-                            />
-                        </div>
-                    </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('profile')}
+                  className="ef-icon-btn"
+                  aria-label="Household settings"
+                >
+                  <SlidersHorizontal size={19} strokeWidth={2.1} />
+                </button>
+              </header>
+
+              {/* Segmented Period Tabs */}
+              <TimeFilter activeFilter={homePeriod} onChange={setHomePeriod} />
+
+              {/* Hero Peacock Spend Card */}
+              <SummaryCard
+                totalExpenses={totalPeriodSpend}
+                period={homePeriod}
+                expenses={expenses}
+              />
+
+              {showBanner && (
+                <InstallCard
+                  isIOS={isIOS}
+                  canPromptNative={canPromptNative}
+                  onInstall={promptInstall}
+                  onDismiss={dismissInstall}
+                />
+              )}
+
+              {/* Today's Expenses White Card */}
+              <section className="ef-card" style={{ padding: '18px 18px 8px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: '6px',
+                  }}
+                >
+                  <h2
+                    style={{
+                      fontSize: '15px',
+                      fontWeight: 700,
+                      color: 'var(--ink-primary)',
+                    }}
+                  >
+                    Today ·{' '}
+                    <span className="font-display-semi">
+                      ₹{formatNumberINR(todayTotal)}
+                    </span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAllExpensesCategory('all');
+                      setActiveTab('transactions');
+                    }}
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      color: 'var(--peacock-blue)',
+                    }}
+                  >
+                    See all
+                  </button>
                 </div>
-            );
-        }
-        return null;
-    };
 
-    const HOME_FILTERS = ['Today', 'This week', 'This month', 'This year'];
-    const ALL_FILTERS = ['Today', 'This week', 'This month', 'This year', 'Specific Date', 'Date Range'];
+                {loading && todayExpenses.length === 0 ? (
+                  <p
+                    style={{
+                      fontSize: '13px',
+                      color: 'var(--ink-muted)',
+                      padding: '14px 0',
+                    }}
+                  >
+                    Loading expenses...
+                  </p>
+                ) : (
+                  <TransactionList
+                    transactions={todayExpenses}
+                    limit={5}
+                    emptyMessage="Nothing logged today yet. Tap + below to add one."
+                  />
+                )}
+              </section>
+            </div>
+          )}
 
-    const months = [
-        { value: '01', label: 'January' }, { value: '02', label: 'February' },
-        { value: '03', label: 'March' }, { value: '04', label: 'April' },
-        { value: '05', label: 'May' }, { value: '06', label: 'June' },
-        { value: '07', label: 'July' }, { value: '08', label: 'August' },
-        { value: '09', label: 'September' }, { value: '10', label: 'October' },
-        { value: '11', label: 'November' }, { value: '12', label: 'December' }
-    ];
-    const years = ['2024', '2025', '2026', '2027'];
+          {activeTab === 'transactions' && (
+            <div className="ef-view-enter">
+              <AllExpenses
+                initialCategory={allExpensesCategory}
+                onBack={() => setActiveTab('home')}
+              />
+            </div>
+          )}
 
-    return (
-        <Layout>
-            <Header />
+          {activeTab === 'insights' && (
+            <div className="ef-view-enter">
+              <Stats
+                onSelectCategory={(catId) => {
+                  setAllExpensesCategory(catId);
+                  setActiveTab('transactions');
+                }}
+              />
+            </div>
+          )}
 
-            <main style={{ flex: 1 }}>
-                <AnimatePresence mode="wait">
-                    {activeTab === 'home' && (
-                        <motion.div
-                            key="home"
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 20 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <WelcomeSection />
+          {activeTab === 'ask-ai' && (
+            <div className="ef-view-enter" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <AskAI />
+            </div>
+          )}
 
-                            <TimeFilter
-                                activeFilter={timeFilter}
-                                onChange={setTimeFilter}
-                                options={HOME_FILTERS}
-                            />
+          {activeTab === 'add' && (
+            <div className="ef-view-enter" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <ExpenseForm
+                onCancel={() => setActiveTab('home')}
+                onSuccess={async (saved) => {
+                  await refetch();
+                  await refetchMonth();
+                  setActiveTab('home');
+                  showToast(`Saved ₹${formatNumberINR(saved.amount)}`);
+                }}
+              />
+            </div>
+          )}
 
-                            <SummaryCard total={getTotal()} />
+          {activeTab === 'profile' && (
+            <div className="ef-view-enter" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <Profile onBack={() => setActiveTab('home')} />
+            </div>
+          )}
+        </main>
 
-                            <TransactionList
-                                expenses={expenses}
-                                onDelete={deleteExpense}
-                                isRecentView={true}
-                                onViewAll={() => {
-                                    setActiveTab('all-transactions');
-                                }}
-                            />
-                        </motion.div>
-                    )}
+        {/* Quick Confirmation Toast */}
+        {toast && (
+          <div
+            role="status"
+            style={{
+              position: 'fixed',
+              bottom: showBottomNav
+                ? 'calc(98px + env(safe-area-inset-bottom, 0px))'
+                : 'calc(24px + env(safe-area-inset-bottom, 0px))',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              backgroundColor: '#252943',
+              color: '#FFFFFF',
+              borderRadius: '999px',
+              padding: '10px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              boxShadow: '0 10px 25px rgba(37, 41, 67, 0.25)',
+              zIndex: 120,
+              maxWidth: 'calc(100% - 40px)',
+            }}
+          >
+            <span
+              style={{
+                width: '20px',
+                height: '20px',
+                borderRadius: '50%',
+                backgroundColor: '#E3FF3B',
+                color: '#252943',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Check size={12} strokeWidth={3} />
+            </span>
+            <span style={{ fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap' }}>
+              {toast.message}
+            </span>
+          </div>
+        )}
 
-                    {activeTab === 'all-transactions' && (
-                        <motion.div
-                            key="all-transactions"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <div style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
-                                <button
-                                    onClick={() => {
-                                        setActiveTab('home');
-                                        if (['Specific Date', 'Date Range'].includes(timeFilter)) {
-                                            setTimeFilter('This month');
-                                        }
-                                    }}
-                                    style={{
-                                        background: 'none',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        padding: '0 0.5rem 0 0',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        color: '#000'
-                                    }}
-                                >
-                                    <ArrowLeft size={24} />
-                                </button>
-                                <div>
-                                    <h2 className="text-xl font-bold" style={{ marginBottom: '0.25rem' }}>All Transactions</h2>
-                                    <p className="text-sm text-secondary">Find out all transactions.</p>
-                                </div>
-                            </div>
-
-                            <TimeFilter
-                                activeFilter={timeFilter}
-                                onChange={setTimeFilter}
-                                options={ALL_FILTERS}
-                            />
-                            {renderDateInputs()}
-
-                            <TransactionList
-                                expenses={expenses}
-                                onDelete={deleteExpense}
-                                isRecentView={false}
-                            />
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'stats' && (
-                        <motion.div
-                            key="stats"
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-                                <div style={{ flex: 1, position: 'relative' }}>
-                                    <select
-                                        className="input"
-                                        value={selectedMonth.split('-')[0]}
-                                        onChange={(e) => {
-                                            const newYear = e.target.value;
-                                            const currentMonth = selectedMonth.split('-')[1];
-                                            setSelectedMonth(`${newYear}-${currentMonth}`);
-                                        }}
-                                        style={{ appearance: 'none', paddingRight: '2rem' }}
-                                    >
-                                        {years.map(y => <option key={y} value={y}>{y}</option>)}
-                                    </select>
-                                    <div style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--text-secondary)' }}>
-                                        ▼
-                                    </div>
-                                </div>
-
-                                <div style={{ flex: 1, position: 'relative' }}>
-                                    <select
-                                        className="input"
-                                        value={selectedMonth.split('-')[1]}
-                                        onChange={(e) => {
-                                            const newMonth = e.target.value;
-                                            const currentYear = selectedMonth.split('-')[0];
-                                            setSelectedMonth(`${currentYear}-${newMonth}`);
-                                        }}
-                                        style={{ appearance: 'none', paddingRight: '2rem' }}
-                                    >
-                                        {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                                    </select>
-                                    <div style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--text-secondary)' }}>
-                                        ▼
-                                    </div>
-                                </div>
-                            </div>
-
-                            <Stats expenses={expenses} />
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'wallet' && (
-                        <motion.div
-                            key="wallet"
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            transition={{ duration: 0.2 }}
-                            className="flex-center"
-                            style={{ height: '50vh' }}
-                        >
-                            <p style={{ color: 'var(--text-secondary)' }}>Wallet Feature Coming Soon</p>
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'add' && (
-                        <motion.div
-                            key="add"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <ExpenseForm
-                                onAdd={handleAddComplete}
-                                onCancel={() => setActiveTab('home')}
-                            />
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </main>
-
-            <NavBar activeTab={activeTab} onTabChange={setActiveTab} />
-        </Layout>
-    );
+        {showBottomNav && (
+          <NavBar activeTab={activeTab} onTabChange={setActiveTab} />
+        )}
+      </div>
+    </div>
+  );
 };

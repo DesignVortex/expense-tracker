@@ -1,158 +1,236 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Phone, Lock, Check } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
+import { BrandMark, AuthAmbientBackground } from '../components/BrandMark';
 
 export const ForgotPin = () => {
-    const [step, setStep] = useState(1); // 1: Phone, 2: New PIN
-    const [phoneNumber, setPhoneNumber] = useState('');
-    const [verifiedUser, setVerifiedUser] = useState(null);
-    const [newPin, setNewPin] = useState('');
-    const [confirmPin, setConfirmPin] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(1);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [verifiedUser, setVerifiedUser] = useState(null);
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [loading, setLoading] = useState(false);
 
-    const { verifyUser, resetPin } = useAuth();
-    const navigate = useNavigate();
+  const { verifyUser, resetPin } = useAuth();
+  const navigate = useNavigate();
 
-    const handleVerify = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
+  const handleVerify = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-        const { success, user, error: verifyError } = await verifyUser(phoneNumber);
+    const { success, user, error: verifyError } = await verifyUser(phoneNumber.trim());
+    if (success && user) {
+      setVerifiedUser(user);
+      setStep(2);
+    } else {
+      setError(verifyError || 'No household found with this phone number.');
+    }
+    setLoading(false);
+  };
 
-        if (success && user) {
-            setVerifiedUser(user);
-            setStep(2);
-        } else {
-            setError(verifyError || 'User not found with this phone number');
-        }
-        setLoading(false);
-    };
+  const handleReset = async (e) => {
+    e.preventDefault();
+    setError('');
 
-    const handleReset = async (e) => {
-        e.preventDefault();
-        setError('');
+    if (newPin.length < 4 || newPin.length > 6) {
+      setError('PIN must be 4–6 digits.');
+      return;
+    }
 
-        if (newPin.length < 4 || newPin.length > 6) {
-            setError('PIN must be 4-6 digits');
-            return;
-        }
+    if (newPin !== confirmPin) {
+      setError('PINs do not match.');
+      return;
+    }
 
-        if (newPin !== confirmPin) {
-            setError('PINs do not match');
-            return;
-        }
+    setLoading(true);
+    const { success, error: resetError } = await resetPin(verifiedUser.id, newPin);
+    if (success) {
+      setSuccessMsg('PIN updated! Redirecting to unlock...');
+      setTimeout(() => navigate('/login'), 1200);
+    } else {
+      setError(resetError || 'Failed to reset PIN.');
+    }
+    setLoading(false);
+  };
 
-        setLoading(true);
-        const { success, error: resetError } = await resetPin(verifiedUser.id, newPin);
+  return (
+    <div className="ef-shell-outer">
+      <div className="ef-shell">
+        <AuthAmbientBackground />
 
-        if (success) {
-            alert('PIN reset successful! Please login.');
-            navigate('/login');
-        } else {
-            setError(resetError || 'Failed to reset PIN');
-        }
-        setLoading(false);
-    };
+        <main
+          className="ef-screen-full"
+          style={{ zIndex: 1, paddingTop: '28px', paddingBottom: '28px' }}
+        >
+          <div className="ef-topbar">
+            <Link to="/login" className="ef-icon-btn" aria-label="Back to login">
+              <ArrowLeft size={20} strokeWidth={2.2} />
+            </Link>
+            <BrandMark size={32} />
+            <div style={{ width: '44px' }} />
+          </div>
 
-    return (
-        <div className="flex-center" style={{ minHeight: '100vh', padding: '1rem', background: 'var(--bg-color)' }}>
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                style={{ width: '100%', maxWidth: '400px', background: '#fff', padding: '2rem', borderRadius: '24px', boxShadow: 'var(--shadow-lg)' }}
+          <div style={{ marginTop: '8px', marginBottom: '4px' }}>
+            <p
+              style={{
+                fontSize: '14px',
+                fontWeight: 500,
+                color: 'var(--ink-muted)',
+                marginBottom: '4px',
+              }}
             >
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--text-secondary)', textDecoration: 'none', marginBottom: '1rem' }}>
-                        <ArrowLeft size={20} style={{ marginRight: '0.5rem' }} /> Back to Login
-                    </Link>
-                    <h1 className="text-2xl font-bold">Reset PIN</h1>
-                    <p className="text-secondary">{step === 1 ? 'Enter your registered phone number' : `Reset PIN for ${verifiedUser?.name}`}</p>
-                </div>
+              {step === 1 ? 'Recover access' : verifiedUser?.house_name || verifiedUser?.name}
+            </p>
+            <h1
+              className="font-display-expanded"
+              style={{
+                fontSize: '30px',
+                fontWeight: 800,
+                lineHeight: 1.08,
+                letterSpacing: '-0.03em',
+                color: 'var(--ink-primary)',
+              }}
+            >
+              Reset your PIN
+            </h1>
+          </div>
 
-                {step === 1 ? (
-                    <form onSubmit={handleVerify}>
-                        <div style={{ marginBottom: '1.5rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Phone Number</label>
-                            <div style={{ position: 'relative' }}>
-                                <Phone size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
-                                <input
-                                    type="tel"
-                                    value={phoneNumber}
-                                    onChange={(e) => setPhoneNumber(e.target.value)}
-                                    className="input"
-                                    placeholder="Enter Phone Number"
-                                    style={{ width: '100%', paddingLeft: '3rem' }}
-                                    required
-                                />
-                            </div>
-                        </div>
+          {step === 1 ? (
+            <form
+              onSubmit={handleVerify}
+              className="ef-card"
+              style={{
+                borderRadius: '28px',
+                padding: '22px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
+              <div>
+                <label
+                  htmlFor="fp-phone"
+                  style={{
+                    display: 'block',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: 'var(--ink-muted)',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Registered phone number
+                </label>
+                <input
+                  id="fp-phone"
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="ef-input"
+                  placeholder="e.g. 98765 43210"
+                  required
+                />
+              </div>
 
-                        {error && <p style={{ color: 'var(--expense)', textAlign: 'center', marginBottom: '1rem' }}>{error}</p>}
+              {error && (
+                <p role="alert" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--danger-text)' }}>
+                  {error}
+                </p>
+              )}
 
-                        <button
-                            type="submit"
-                            className="btn btn-primary"
-                            style={{ width: '100%', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                            disabled={loading}
-                        >
-                            {loading ? 'Verifying...' : 'Verify Number'}
-                        </button>
-                    </form>
-                ) : (
-                    <form onSubmit={handleReset}>
-                        <div style={{ marginBottom: '1rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>New PIN</label>
-                            <div style={{ position: 'relative' }}>
-                                <Lock size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    value={newPin}
-                                    onChange={(e) => setNewPin(e.target.value)}
-                                    className="input"
-                                    placeholder="4-6 digits"
-                                    maxLength={6}
-                                    style={{ width: '100%', paddingLeft: '3rem' }}
-                                    required
-                                />
-                            </div>
-                        </div>
+              <button type="submit" className="ef-cta-haldi" disabled={loading}>
+                {loading ? 'Checking...' : 'Verify number'}
+              </button>
+            </form>
+          ) : (
+            <form
+              onSubmit={handleReset}
+              className="ef-card"
+              style={{
+                borderRadius: '28px',
+                padding: '22px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+              }}
+            >
+              <div>
+                <label
+                  htmlFor="fp-new-pin"
+                  style={{
+                    display: 'block',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: 'var(--ink-muted)',
+                    marginBottom: '6px',
+                  }}
+                >
+                  New 4-digit PIN
+                </label>
+                <input
+                  id="fp-new-pin"
+                  type="password"
+                  inputMode="numeric"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="ef-input font-display-expanded"
+                  placeholder="••••"
+                  maxLength={6}
+                  style={{ letterSpacing: '0.25em', fontSize: '18px' }}
+                  required
+                />
+              </div>
 
-                        <div style={{ marginBottom: '1.5rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Confirm PIN</label>
-                            <div style={{ position: 'relative' }}>
-                                <Lock size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    value={confirmPin}
-                                    onChange={(e) => setConfirmPin(e.target.value)}
-                                    className="input"
-                                    placeholder="Confirm new PIN"
-                                    maxLength={6}
-                                    style={{ width: '100%', paddingLeft: '3rem' }}
-                                    required
-                                />
-                            </div>
-                        </div>
+              <div>
+                <label
+                  htmlFor="fp-confirm-pin"
+                  style={{
+                    display: 'block',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: 'var(--ink-muted)',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Confirm new PIN
+                </label>
+                <input
+                  id="fp-confirm-pin"
+                  type="password"
+                  inputMode="numeric"
+                  value={confirmPin}
+                  onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="ef-input font-display-expanded"
+                  placeholder="••••"
+                  maxLength={6}
+                  style={{ letterSpacing: '0.25em', fontSize: '18px' }}
+                  required
+                />
+              </div>
 
-                        {error && <p style={{ color: 'var(--expense)', textAlign: 'center', marginBottom: '1rem' }}>{error}</p>}
+              {error && (
+                <p role="alert" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--danger-text)' }}>
+                  {error}
+                </p>
+              )}
 
-                        <button
-                            type="submit"
-                            className="btn btn-primary"
-                            style={{ width: '100%', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                            disabled={loading}
-                        >
-                            <Check size={20} /> {loading ? 'Resetting...' : 'Reset PIN'}
-                        </button>
-                    </form>
-                )}
-            </motion.div>
-        </div>
-    );
+              {successMsg && (
+                <p style={{ fontSize: '13px', fontWeight: 600, color: '#2A37C9' }}>
+                  {successMsg}
+                </p>
+              )}
+
+              <button type="submit" className="ef-cta-haldi" disabled={loading || !!successMsg}>
+                <Check size={18} strokeWidth={2.5} />
+                {loading ? 'Saving...' : 'Save new PIN'}
+              </button>
+            </form>
+          )}
+        </main>
+      </div>
+    </div>
+  );
 };

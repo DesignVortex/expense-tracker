@@ -1,146 +1,149 @@
+export const CATEGORIES = [
+  {
+    id: 'milk_dairy',
+    name: 'Milk & Dairy',
+    shortName: 'Milk',
+    icon: 'Milk',
+    iconBg: '#E3E7FF',
+    iconFg: '#3A4EFB',
+    chartColor: '#3A4EFB',
+  },
+  {
+    id: 'groceries',
+    name: 'Groceries',
+    shortName: 'Groceries',
+    icon: 'ShoppingBasket',
+    iconBg: '#F1FFB0',
+    iconFg: '#586400',
+    chartColor: '#252943',
+  },
+  {
+    id: 'vegetables',
+    name: 'Vegetables',
+    shortName: 'Veggies',
+    icon: 'Leaf',
+    iconBg: '#E5F2DC',
+    iconFg: '#3F7A22',
+    chartColor: '#6BAA4A',
+  },
+  {
+    id: 'gas',
+    name: 'Gas',
+    shortName: 'Gas',
+    icon: 'Flame',
+    iconBg: '#FBE1EA',
+    iconFg: '#C2305F',
+    chartColor: '#D63A6E',
+  },
+  {
+    id: 'electricity',
+    name: 'Electricity',
+    shortName: 'Power',
+    icon: 'Zap',
+    iconBg: '#DDF0FF',
+    iconFg: '#1A78C2',
+    chartColor: '#33A4FA',
+  },
+  {
+    id: 'transport',
+    name: 'Transport',
+    shortName: 'Transport',
+    icon: 'Bus',
+    iconBg: '#ECECF2',
+    iconFg: '#4A4C66',
+    chartColor: '#9A9CB4',
+  },
+  {
+    id: 'health',
+    name: 'Health',
+    shortName: 'Health',
+    icon: 'Heart',
+    iconBg: '#FDE6E1',
+    iconFg: '#B23A1E',
+    chartColor: '#E05A3C',
+  },
+  {
+    id: 'other',
+    name: 'Other',
+    shortName: 'Other',
+    icon: 'LayoutGrid',
+    iconBg: '#ECECF2',
+    iconFg: '#4A4C66',
+    chartColor: '#7B7E9A',
+  },
+];
+
+// Backward-compatible legacy category map for older database entries
+const LEGACY_MAP = {
+  household_essentials: 'groceries',
+  'Household Essentials': 'groceries',
+  'Groceries / Kirana': 'groceries',
+  vegetables_fruits: 'vegetables',
+  'Vegetables & Fruits': 'vegetables',
+  'Milk & Dairy': 'milk_dairy',
+  lpg_gas: 'gas',
+  'Cooking Gas (LPG)': 'gas',
+  gas_bill: 'gas',
+  'Gas Bill': 'gas',
+  utilities: 'electricity',
+  'Utilities & Bills': 'electricity',
+  'Electricity Bill': 'electricity',
+  water_supply: 'other',
+  water_bill: 'other',
+  household_supplies: 'groceries',
+  internet: 'electricity',
+  mobile: 'electricity',
+  dth: 'electricity',
+  fuel: 'transport',
+  public_transport: 'transport',
+  cab_auto: 'transport',
+  vehicle_emi: 'transport',
+  vehicle_maintenance: 'transport',
+  tolls_parking: 'transport',
+  Transport: 'transport',
+  food: 'groceries',
+  'Food & Dining': 'groceries',
+  restaurant: 'groceries',
+  street_food: 'groceries',
+  online_food: 'groceries',
+  snacks_tea: 'groceries',
+  family_personal: 'other',
+  'Family & Personal': 'other',
+  'Health & Medical': 'health',
+  doctor: 'health',
+  medicines: 'health',
+  insurance: 'health',
+  tests: 'health',
+  elder_care: 'health',
+  education: 'other',
+  housing: 'other',
+  finance: 'other',
+  religious_social: 'other',
+  misc: 'other',
+  others: 'other',
+  Others: 'other',
+};
+
+export const resolveCategory = (rawCategory) => {
+  if (!rawCategory) return CATEGORIES[CATEGORIES.length - 1];
+  const normalized = String(rawCategory).trim();
+  const direct = CATEGORIES.find(
+    (c) =>
+      c.id === normalized ||
+      c.name.toLowerCase() === normalized.toLowerCase()
+  );
+  if (direct) return direct;
+
+  const mappedId = LEGACY_MAP[normalized] || LEGACY_MAP[normalized.toLowerCase()];
+  if (mappedId) {
+    return CATEGORIES.find((c) => c.id === mappedId) || CATEGORIES[CATEGORIES.length - 1];
+  }
+  return CATEGORIES[CATEGORIES.length - 1];
+};
+
+// Preserve named export for any existing imports
 export const categoryData = {
-    "currency": "INR",
-    "iconLibrary": "lucide-react",
-    "categories": [
-        {
-            "id": "household_essentials",
-            "name": "Household Essentials",
-            "icon": "Home",
-            "color": "#4CAF50",
-            "subcategories": [
-                { "id": "groceries", "name": "Groceries / Kirana", "icon": "ShoppingBasket", "color": "#4CAF50" },
-                { "id": "vegetables_fruits", "name": "Vegetables & Fruits", "icon": "Apple", "color": "#66BB6A" },
-                { "id": "milk_dairy", "name": "Milk & Dairy", "icon": "Milk", "color": "#90CAF9" },
-                { "id": "lpg_gas", "name": "Cooking Gas (LPG)", "icon": "Flame", "color": "#FF7043" },
-                { "id": "water_supply", "name": "Water (Can / Tanker)", "icon": "Droplets", "color": "#4FC3F7" },
-                { "id": "household_supplies", "name": "Household Supplies", "icon": "SprayCan", "color": "#81C784" }
-            ]
-        },
-        {
-            "id": "utilities",
-            "name": "Utilities & Bills",
-            "icon": "Zap",
-            "color": "#FFD54F",
-            "subcategories": [
-                { "id": "electricity", "name": "Electricity Bill", "icon": "Zap", "color": "#FFD54F" },
-                { "id": "water_bill", "name": "Water Bill", "icon": "Droplets", "color": "#4FC3F7" },
-                { "id": "gas_bill", "name": "Gas Bill", "icon": "Flame", "color": "#FF7043" },
-                { "id": "internet", "name": "Internet / Broadband", "icon": "Wifi", "color": "#42A5F5" },
-                { "id": "mobile", "name": "Mobile Recharge", "icon": "Smartphone", "color": "#64B5F6" },
-                { "id": "dth", "name": "DTH / Cable", "icon": "Tv", "color": "#9575CD" }
-            ]
-        },
-        {
-            "id": "transport",
-            "name": "Transport",
-            "icon": "Car",
-            "color": "#FFB74D",
-            "subcategories": [
-                { "id": "fuel", "name": "Petrol / Diesel", "icon": "Fuel", "color": "#FFB74D" },
-                { "id": "public_transport", "name": "Public Transport", "icon": "Bus", "color": "#4DB6AC" },
-                { "id": "cab_auto", "name": "Cab / Auto", "icon": "Car", "color": "#81C784" },
-                { "id": "vehicle_emi", "name": "Vehicle EMI", "icon": "CreditCard", "color": "#A1887F" },
-                { "id": "vehicle_maintenance", "name": "Vehicle Maintenance", "icon": "Wrench", "color": "#90A4AE" },
-                { "id": "tolls_parking", "name": "Tolls & Parking", "icon": "ParkingSquare", "color": "#78909C" }
-            ]
-        },
-        {
-            "id": "food",
-            "name": "Food & Dining",
-            "icon": "Utensils",
-            "color": "#FF7043",
-            "subcategories": [
-                { "id": "restaurant", "name": "Restaurant / Dining", "icon": "Utensils", "color": "#FF7043" },
-                { "id": "street_food", "name": "Street Food", "icon": "Sandwich", "color": "#FFB74D" },
-                { "id": "online_food", "name": "Online Food Orders", "icon": "Truck", "color": "#FF8A65" },
-                { "id": "snacks_tea", "name": "Snacks & Tea", "icon": "Coffee", "color": "#8D6E63" }
-            ]
-        },
-        {
-            "id": "family_personal",
-            "name": "Family & Personal",
-            "icon": "Users",
-            "color": "#BA68C8",
-            "subcategories": [
-                { "id": "clothing", "name": "Clothing", "icon": "Shirt", "color": "#BA68C8" },
-                { "id": "footwear", "name": "Footwear", "icon": "Boot", "color": "#9575CD" },
-                { "id": "grooming", "name": "Salon / Grooming", "icon": "Scissors", "color": "#F06292" },
-                { "id": "cosmetics", "name": "Cosmetics", "icon": "Sparkles", "color": "#F48FB1" },
-                { "id": "kids", "name": "Kids Expenses", "icon": "Baby", "color": "#81D4FA" }
-            ]
-        },
-        {
-            "id": "health",
-            "name": "Health & Medical",
-            "icon": "HeartPulse",
-            "color": "#EF5350",
-            "subcategories": [
-                { "id": "doctor", "name": "Doctor Visits", "icon": "Stethoscope", "color": "#EF5350" },
-                { "id": "medicines", "name": "Medicines", "icon": "Pill", "color": "#E57373" },
-                { "id": "insurance", "name": "Health Insurance", "icon": "Shield", "color": "#64B5F6" },
-                { "id": "tests", "name": "Medical Tests", "icon": "Activity", "color": "#90CAF9" },
-                { "id": "elder_care", "name": "Elder Care", "icon": "HeartHandshake", "color": "#F06292" }
-            ]
-        },
-        {
-            "id": "education",
-            "name": "Education",
-            "icon": "GraduationCap",
-            "color": "#4DB6AC",
-            "subcategories": [
-                { "id": "fees", "name": "School / College Fees", "icon": "School", "color": "#4DB6AC" },
-                { "id": "tuition", "name": "Tuition / Coaching", "icon": "BookOpen", "color": "#4FC3F7" },
-                { "id": "online_courses", "name": "Online Courses", "icon": "MonitorPlay", "color": "#7986CB" },
-                { "id": "books", "name": "Books & Stationery", "icon": "NotebookPen", "color": "#81C784" }
-            ]
-        },
-        {
-            "id": "housing",
-            "name": "Housing",
-            "icon": "Home",
-            "color": "#8D6E63",
-            "subcategories": [
-                { "id": "rent", "name": "House Rent", "icon": "Home", "color": "#A1887F" },
-                { "id": "home_emi", "name": "Home EMI", "icon": "Landmark", "color": "#8D6E63" },
-                { "id": "maintenance", "name": "Society Maintenance", "icon": "Building", "color": "#90A4AE" },
-                { "id": "repairs", "name": "Repairs", "icon": "Hammer", "color": "#BCAAA4" }
-            ]
-        },
-        {
-            "id": "finance",
-            "name": "Finance",
-            "icon": "IndianRupee",
-            "color": "#4CAF50",
-            "subcategories": [
-                { "id": "loan_emi", "name": "Loan / EMI", "icon": "IndianRupee", "color": "#4CAF50" },
-                { "id": "credit_card", "name": "Credit Card Bill", "icon": "CreditCard", "color": "#EF5350" },
-                { "id": "savings", "name": "Savings / FD", "icon": "PiggyBank", "color": "#81C784" },
-                { "id": "investments", "name": "Investments", "icon": "TrendingUp", "color": "#66BB6A" },
-                { "id": "taxes", "name": "Taxes", "icon": "ReceiptText", "color": "#FF7043" }
-            ]
-        },
-        {
-            "id": "religious_social",
-            "name": "Religious & Social",
-            "icon": "HandsPraying",
-            "color": "#FFD54F",
-            "subcategories": [
-                { "id": "donations", "name": "Donations / Temple", "icon": "HandsPraying", "color": "#FFD54F" },
-                { "id": "festivals", "name": "Festivals", "icon": "PartyPopper", "color": "#FF8A65" },
-                { "id": "charity", "name": "Charity", "icon": "Heart", "color": "#F06292" },
-                { "id": "functions", "name": "Functions / Weddings", "icon": "Users", "color": "#BA68C8" }
-            ]
-        },
-        {
-            "id": "misc",
-            "name": "Miscellaneous",
-            "icon": "MoreHorizontal",
-            "color": "#B0BEC5",
-            "subcategories": [
-                { "id": "cash", "name": "Cash Expense", "icon": "Wallet", "color": "#A1887F" },
-                { "id": "emergency", "name": "Emergency", "icon": "AlertTriangle", "color": "#EF5350" },
-                { "id": "others", "name": "Others", "icon": "MoreHorizontal", "color": "#B0BEC5" }
-            ]
-        }
-    ]
+  currency: 'INR',
+  iconLibrary: 'lucide-react',
+  categories: CATEGORIES,
 };

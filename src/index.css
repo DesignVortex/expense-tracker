@@ -1,265 +1,365 @@
-@import url('https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&display=swap');
-
 :root {
-  /* Fonts */
-  --font-family: 'Funnel Display', sans-serif;
+  /* Haldi & Peacock Design System */
+  --bg-canvas: #DEE0ED;
+  --bg-desktop: #D3D6E6;
+  --surface-white: #FFFFFF;
+  --surface-soft-key: rgba(255, 255, 255, 0.72);
+  --surface-nav-glass: rgba(255, 255, 255, 0.78);
 
-  /* Colors - Expense Flow Theme */
-  --bg-main: #F5F6FA;
-  /* Light greyish background */
-  --text-main: #111827;
-  /* Almost black */
-  --text-secondary: #6B7280;
+  --ink-primary: #252943;
+  --ink-secondary: #3A3C55;
+  --ink-body: #2A2C45;
+  --ink-muted: #5B5E78;
+  --ink-subtle: #545772;
+  --ink-placeholder: #8587A3;
+  --ink-on-dark-muted: #B9BBD3;
+  --ink-on-dark-badge: #D4D5E6;
 
-  /* Cards */
-  --card-yellow: #F0F4B3;
-  /* Pastel Yellow for Total Expense */
-  --card-green: #D2E4D0;
-  /* Pastel Green for Recent Expense */
-  --card-white: #FFFFFF;
+  --border-divider: #EFEDF6;
+  --border-divider-soft: #F0EEF7;
+  --border-control: #CDD0E2;
+  --border-dashed: #B9BDD3;
+  --disabled-fill: #C9CCDF;
 
-  /* UI Elements */
-  --pill-active: #1F2937;
-  /* Active Tab items */
-  --pill-inactive: #E5E7EB;
-  --nav-bg: #E2E6EE;
-  /* Floating Nav Bar */
+  --peacock-blue: #3A4EFB;
+  --peacock-cyan: #33A4FA;
+  --peacock-deep: #2A37C9;
+  --peacock-tint: #E3E7FF;
 
-  /* Accents */
-  --accent-green-pill: #D5E5D1;
-  /* Date pill in header */
+  --haldi-lime: #E3FF3B;
+  --haldi-lime-hover: #D9F726;
 
-  /* Spacing & Radius */
-  /* Spacing & Radius */
-  --radius-md: 16px;
-  --radius-lg: 28px;
-  --radius-full: 9999px;
+  --danger-text: #B0284F;
+  --danger-border: #E7A8BD;
+  --weekend-red: #B23A1E;
 
-  --spacing-xs: 0.5rem;
-  --spacing-sm: 0.75rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
+  --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-artboard: 44px;
+  --radius-nav: 34px;
+  --radius-hero: 28px;
+  --radius-card: 24px;
+  --radius-kpi: 20px;
+  --radius-tile: 18px;
+  --radius-input: 16px;
+  --radius-icon-btn: 15px;
+  --radius-row-icon: 13px;
+  --radius-badge-icon: 12px;
+  --radius-cell: 11px;
+  --radius-pill: 999px;
+
+  --shadow-hero: 0 14px 30px rgba(58, 78, 251, 0.30);
+  --shadow-nav: 0 14px 36px rgba(37, 41, 67, 0.14);
+  --shadow-fab: 0 6px 16px rgba(58, 78, 251, 0.28);
+  --shadow-cta: 0 8px 20px rgba(58, 78, 251, 0.25);
+  --shadow-key: 0 1px 0 rgba(37, 41, 67, 0.06);
+  --shadow-pin-active: 0 0 0 4px rgba(58, 78, 251, 0.14);
+  --shadow-shell: 0 24px 60px rgba(37, 41, 67, 0.14);
 }
 
-* {
-  box-sizing: border-box;
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
-  font-family: var(--font-family);
-  background-color: var(--bg-main);
-  color: var(--text-main);
-  min-height: 100vh;
-  /* Prevent horizontal scroll */
+  min-height: 100%;
+  font-family: var(--font-body);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
 }
 
-.app-container {
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: 100vh;
-  position: relative;
-  padding: var(--spacing-lg);
-  padding-bottom: 120px;
-  /* Space for navbar */
-  display: flex;
-  flex-direction: column;
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-body);
 }
 
-/* Typography Utility */
-.text-xl {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.text-lg {
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.text-md {
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.text-sm {
-  font-size: 0.875rem;
-}
-
-.text-xs {
-  font-size: 0.75rem;
-}
-
-.font-bold {
-  font-weight: 700;
-}
-
-.font-medium {
-  font-weight: 500;
-}
-
-.text-secondary {
-  color: var(--text-secondary);
-}
-
-/* Flex Utilities */
-.flex-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.flex-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.flex-col {
-  display: flex;
-  flex-direction: column;
-}
-
-.items-center {
-  align-items: center;
-}
-
-.gap-2 {
-  gap: 0.5rem;
-}
-
-.gap-4 {
-  gap: 1rem;
-}
-
-/* Components */
-.card-yellow {
-  background-color: var(--card-yellow);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  margin-bottom: var(--spacing-lg);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-}
-
-.card-green-container {
-  background-color: #FFFFFF;
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  margin-bottom: var(--spacing-lg);
-  box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
-  border: 1px solid #E0E0E0;
-}
-
-/* Nav */
-.floating-nav {
-  position: fixed;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 90%;
-  max-width: 440px;
-  background-color: var(--nav-bg);
-  border-radius: var(--radius-full);
-  padding: 1rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-  z-index: 50;
-}
-
-/* Form & Legacy Utilities */
-.card {
-  background-color: var(--card-white);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  margin-bottom: var(--spacing-md);
-}
-
-.input-group {
-  margin-bottom: var(--spacing-md);
-}
-
-.label {
-  display: block;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-  color: var(--text-secondary);
-}
-
-.input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid #E5E7EB;
-  background-color: #F9FAFB;
-  font-family: inherit;
-  font-size: 1rem;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.input:focus {
-  border-color: #000;
-}
-
-.btn {
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-full);
-  font-weight: 600;
+button {
+  cursor: pointer;
   border: none;
-  cursor: pointer;
-  transition: opacity 0.2s;
-  display: inline-flex;
+  background: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.14s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--peacock-blue);
+  outline-offset: 3px;
+}
+
+a {
+  color: var(--peacock-blue);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--peacock-deep);
+}
+
+/* Display typography helpers */
+.font-display-expanded {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+}
+
+.font-display-semi {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-variation-settings: 'wdth' 110;
+}
+
+/* App Shell */
+.ef-shell-outer {
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--bg-canvas);
+  display: flex;
   justify-content: center;
+}
+
+.ef-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 540px) {
+  .ef-shell-outer {
+    background: radial-gradient(circle at 20% 10%, rgba(51, 164, 250, 0.18), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(58, 78, 251, 0.14), transparent 50%),
+      var(--bg-desktop);
+    padding: 20px 16px;
+    align-items: flex-start;
+  }
+
+  .ef-shell {
+    min-height: calc(100dvh - 40px);
+    border-radius: var(--radius-artboard);
+    box-shadow: var(--shadow-shell);
+    overflow: hidden;
+  }
+}
+
+/* Shared Layout & Components with Safe-Area Support */
+.ef-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 24px calc(114px + env(safe-area-inset-bottom, 0px));
+  gap: 18px;
+  position: relative;
+}
+
+.ef-screen-full {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  gap: 16px;
+  position: relative;
+}
+
+@keyframes ef-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ef-view-enter {
+  animation: ef-fade-up 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ef-topbar {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 12px;
 }
 
-.btn-primary {
-  background-color: #000;
-  color: #fff;
+.ef-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-icon-btn);
+  background-color: var(--surface-white);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.btn:active {
-  opacity: 0.8;
+.ef-icon-btn:hover {
+  background-color: #F7F8FD;
 }
 
-/* Compatibility Vars for Stats */
-:root {
-  --color-text-secondary: #6B7280;
-  --card-bg: #FFFFFF;
-  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  --card-border: #E5E7EB;
-  --color-primary: #000;
+.ef-pill-btn {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-white);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-/* Hide default calendar icon */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  background: transparent;
-  bottom: 0;
-  color: transparent;
-  cursor: pointer;
-  height: auto;
-  left: 0;
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: auto;
+.ef-card {
+  background-color: var(--surface-white);
+  border-radius: var(--radius-card);
+  padding: 18px;
 }
 
-/* Hide scrollbar utility */
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  /* IE and Edge */
+.ef-segmented {
+  background-color: var(--surface-white);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+
+.ef-segmented-btn {
+  height: 36px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.ef-segmented-btn.is-active {
+  background-color: var(--ink-primary);
+  color: var(--surface-white);
+}
+
+.ef-cta-haldi {
+  width: 100%;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background-color: var(--haldi-lime);
+  color: var(--ink-primary);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-cta);
+}
+
+.ef-cta-haldi:hover:not(:disabled) {
+  background-color: var(--haldi-lime-hover);
+}
+
+.ef-cta-haldi:disabled {
+  background-color: var(--disabled-fill);
+  color: var(--ink-subtle);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ef-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: var(--radius-input);
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-control);
+  color: var(--ink-primary);
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ef-input::placeholder {
+  color: var(--ink-placeholder);
+}
+
+.ef-input:focus {
+  outline: none;
+  border-color: var(--peacock-blue);
+  box-shadow: 0 0 0 3px rgba(58, 78, 251, 0.12);
+}
+
+/* Caret blink animation for Add expense amount */
+@keyframes ef-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.ef-caret {
+  display: inline-block;
+  width: 3px;
+  height: 44px;
+  border-radius: 2px;
+  background-color: var(--peacock-blue);
+  margin-left: 3px;
+  vertical-align: middle;
+  animation: ef-blink 1s steps(1) infinite;
+}
+
+/* Hide scrollbars on horizontal filter chip strip */
+.ef-hide-scrollbar {
   scrollbar-width: none;
-  /* Firefox */
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
+.ef-hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

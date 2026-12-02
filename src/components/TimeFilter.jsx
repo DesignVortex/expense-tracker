@@ -1,29 +1,29 @@
 import React from 'react';
 
-export const TimeFilter = ({ activeFilter = 'This month', onChange, options }) => {
-    const filters = options || ['Today', 'This week', 'This month', 'This year', 'Specific Date', 'Date Range'];
+const DEFAULT_OPTIONS = ['Today', 'This week', 'This month', 'This year'];
 
-    return (
-        <div className="flex-between hide-scrollbar" style={{ marginBottom: '1.5rem', overflowX: 'auto', gap: '0.5rem' }}>
-            {filters.map((filter) => (
-                <button
-                    key={filter}
-                    onClick={() => onChange?.(filter)}
-                    style={{
-                        backgroundColor: activeFilter === filter ? 'var(--pill-active)' : 'var(--pill-inactive)',
-                        color: activeFilter === filter ? '#fff' : 'var(--text-main)',
-                        border: 'none',
-                        borderRadius: 'var(--radius-full)',
-                        padding: '0.5rem 1rem',
-                        fontSize: 'var(--text-sm)',
-                        fontWeight: 500,
-                        whiteSpace: 'nowrap',
-                        transition: 'all 0.2s ease'
-                    }}
-                >
-                    {filter}
-                </button>
-            ))}
-        </div>
-    );
+export const TimeFilter = ({
+  activeFilter = 'This month',
+  onChange,
+  options = DEFAULT_OPTIONS,
+}) => {
+  return (
+    <div className="ef-segmented" role="tablist" aria-label="Time period">
+      {options.map((filter) => {
+        const isActive = activeFilter === filter;
+        return (
+          <button
+            key={filter}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange?.(filter)}
+            className={`ef-segmented-btn ${isActive ? 'is-active' : ''}`}
+          >
+            {filter}
+          </button>
+        );
+      })}
+    </div>
+  );
 };

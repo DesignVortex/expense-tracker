@@ -1,28 +1,43 @@
 import React from 'react';
-
+import { Search } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export const Header = () => {
-    // Use today's date formatted as DD/MM/YYYY
-    const today = new Date();
-    const dateStr = today.toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-    }); // e.g. 23/01/2026
+    const { user } = useAuth();
+    const navigate = useNavigate();
 
     return (
-        <div style={{ marginBottom: '1.5rem' }}>
-            {/* Top Row: App Name + Date Pill */}
-            <div className="flex-between">
-                <img src="/assets/logo.png" alt="Expense Flow" style={{ height: '1.5rem', objectFit: 'contain' }} />
+        <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <div style={{
-                    backgroundColor: 'var(--accent-green-pill)',
-                    padding: '0.4rem 1rem',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: '0.875rem',
-                    fontWeight: 600
+                    width: '32px', height: '32px', backgroundColor: 'var(--text-main)', borderRadius: '50%',
+                    display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#fff'
                 }}>
-                    {dateStr}
+                    <span style={{ fontSize: '10px' }}>■</span>
+                    <span style={{ fontSize: '10px' }}>■</span>
+                </div>
+            </div>
+            
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}>
+                    <Search size={20} />
+                    <span style={{ fontSize: '0.875rem' }}>Search...</span>
+                </div>
+                <div 
+                    onClick={() => navigate('/profile')}
+                    style={{
+                        width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--card-white)',
+                        boxShadow: 'var(--shadow-soft)', display: 'flex', justifyContent: 'center', alignItems: 'center',
+                        cursor: 'pointer', overflow: 'hidden'
+                    }}
+                >
+                    <div style={{
+                        width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--accent-soft-green)',
+                        display: 'flex', justifyContent: 'center', alignItems: 'center', fontWeight: 'bold', color: 'var(--text-main)'
+                    }}>
+                        {user?.name ? user.name[0].toUpperCase() : 'U'}
+                    </div>
                 </div>
             </div>
         </div>
